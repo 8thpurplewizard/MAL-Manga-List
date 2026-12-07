@@ -17,15 +17,25 @@ The default username in the form comes from `REACT_APP_MAL_USERNAME` in `.env`, 
 
 MAL has no CORS-friendly endpoint for list pages, so the dev server proxies `/api/*` to `https://myanimelist.net` (see `src/setupProxy.js`). The app fetches `/api/mangalist/<user>?status=<code>` and reads the JSON that MAL embeds in the page's `data-items` attribute.
 
-> The proxy only exists in `npm start`. A production build needs its own proxy/back end for the same path.
->
+The proxy only exists in `npm start`. In production the app calls a Cloudflare Worker instead (`worker/`), which forwards `/mangalist/*` to MAL and adds the CORS header for the GitHub Pages origin. The build picks it up from `REACT_APP_API_BASE`.
+
 > Because this reads MAL's HTML, a markup change on their side will break parsing; the app then shows "No manga data found". MAL also embeds only the first 300 entries of a list in the page.
+
+## Deployment
+
+The site is published to GitHub Pages by `.github/workflows/deploy.yml` on every push to `main`.
+
+One-time setup:
+
+1. Deploy the Worker: `cd worker && npx wrangler login && npx wrangler deploy`. Note the `https://mal-proxy.<you>.workers.dev` URL it prints.
+2. In the GitHub repo, go to **Settings > Secrets and variables > Actions > Variables** and add `MAL_PROXY_URL` with that URL.
+3. Under **Settings > Pages**, set **Source** to **GitHub Actions**.
 
 ## Layout
 
 ```
 src/
-  api/malClient.js          HTTP call to the proxy
+  api/malClient.js          HTTP call to the proxy (dev) or Worker (prod)
   constants/malStatus.js    MAL status codes -> labels, dropdown options
   utils/                    pure, unit-tested helpers
     parseMangaList.js       MAL page HTML -> manga objects
