@@ -1,0 +1,7 @@
+name = "mal-proxy"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Comma-separated origins allowed to read responses (no trailing slash, no path).
+ALLOWED_ORIGINS = "https://8thpurplewizard.github.io,http://localhost:3000"
