@@ -1,49 +1,31 @@
-import { useState, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
+import { sortData } from "../utils/sortData";
 
 const useSortableData = (data) => {
   const [sortBy, setSortBy] = useState(null);
   const [sortOrder, setSortOrder] = useState("asc");
 
+  // Clicking the active key flips the order; a new key starts ascending.
   const handleSort = (key) => {
-    if (sortBy === key) {
-      setSortOrder(sortOrder === "asc" ? "desc" : "asc");
+    if (key === sortBy) {
+      setSortOrder((order) => (order === "asc" ? "desc" : "asc"));
     } else {
       setSortBy(key);
       setSortOrder("asc");
     }
   };
 
-  const sortedData = useMemo(() => {
-    if (!data.length || !sortBy) {
-      return data;
-    }
+  const resetSort = useCallback(() => {
+    setSortBy(null);
+    setSortOrder("asc");
+  }, []);
 
-    const sortableData = [...data];
+  const sortedData = useMemo(
+    () => (sortBy ? sortData(data, sortBy, sortOrder) : data),
+    [data, sortBy, sortOrder],
+  );
 
-    sortableData.sort((a, b) => {
-      const aValue = a[sortBy];
-      const bValue = b[sortBy];
-
-      if (typeof aValue === "number" && typeof bValue === "number") {
-        if (aValue === null && bValue === null) return 0;
-        if (aValue === null) return sortOrder === "asc" ? 1 : -1;
-        if (bValue === null) return sortOrder === "asc" ? -1 : 1;
-        return sortOrder === "asc" ? aValue - bValue : bValue - aValue;
-      }
-
-      if (typeof aValue === "string" && typeof bValue === "string") {
-        return sortOrder === "asc"
-          ? aValue.localeCompare(bValue)
-          : bValue.localeCompare(aValue);
-      }
-
-      return 0;
-    });
-
-    return sortableData;
-  }, [data, sortBy, sortOrder]);
-
-  return { sortedData, sortBy, sortOrder, handleSort, setSortBy, setSortOrder };
+  return { sortedData, sortBy, sortOrder, handleSort, resetSort };
 };
 
 export default useSortableData;
